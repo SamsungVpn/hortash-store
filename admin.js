@@ -175,7 +175,13 @@ $("orderRows").addEventListener("click", event => {
     <p>کد پستی: ${escapeHTML(order.customer?.postalCode || "")}</p>
     <p>مبلغ کل: ${Number(order.total || 0).toLocaleString("fa-IR")} تومان</p>
     <p>روش پرداخت: ${escapeHTML(order.paymentMethod || "")}</p>
-    <p>رسید: ${order.receiptId ? "در Google Drive ذخیره شده" : "ندارد"}</p>
+    ${order.receiptId ? `
+  <button type="button" id="viewReceipt"
+    data-file="${escapeHTML(order.receiptId)}">
+    مشاهده تصویر رسید
+  </button>
+  <div id="receiptPreview"></div>
+` : "<p>رسیدی ثبت نشده است.</p>"}
 
     <label for="editOrderStatus">وضعیت سفارش</label>
     <select id="editOrderStatus">
