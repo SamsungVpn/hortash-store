@@ -82,4 +82,51 @@
   <div class="toast" id="toast"></div>
   <script src="admin.js"></script>
 </body>
+  
+<div id="admin-login" style="
+  position:fixed;
+  inset:0;
+  background:#fff0f5;
+  z-index:99999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:Tahoma;
+">
+  <div style="
+    background:white;
+    padding:30px;
+    border-radius:18px;
+    text-align:center;
+    width:300px;
+    box-shadow:0 5px 25px #0002;
+  ">
+    <h2>ورود مدیر هورتاش</h2>
+    <input
+      id="admin-password"
+      type="password"
+      placeholder="رمز ورود"
+      style="padding:12px;width:90%;margin:15px 0;"
+    >
+    <button onclick="checkAdminPassword()"
+      style="padding:12px 25px;background:#e83e8c;color:white;border:0;border-radius:8px;">
+      ورود
+    </button>
+    <p id="login-error" style="color:red;"></p>
+  </div>
+</div>
+
+<script>
+function checkAdminPassword() {
+  const password = document.getElementById("admin-password").value;
+
+  if (password === "Bardia@8805") {
+    document.getElementById("admin-login").style.display = "none";
+  } else {
+    document.getElementById("login-error").textContent =
+      "رمز وارد شده اشتباه است!";
+  }
+}
+</script>
+
 </html>
