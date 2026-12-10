@@ -211,6 +211,42 @@ $("orderRows").addEventListener("click", event => {
 });
 
 $("orderDetails").addEventListener("click", async event => {
+   if (event.target.id === "viewReceipt") {
+    const receiptId = event.target.dataset.file;
+    const preview = $("receiptPreview");
+
+    preview.textContent = "در حال دریافت رسید...";
+
+    try {
+      const result = await apiRequest({
+        action: "getReceipt",
+        receiptId: receiptId
+      });
+
+      const url = `data:${result.mimeType};base64,${result.base64}`;
+
+      preview.replaceChildren();
+
+      if (result.mimeType === "application/pdf") {
+        const frame = document.createElement("iframe");
+        frame.src = url;
+        frame.width = "100%";
+        frame.height = "600";
+        preview.appendChild(frame);
+      } else {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "تصویر رسید پرداخت";
+        img.style.maxWidth = "100%";
+        img.style.height = "auto";
+        preview.appendChild(img);
+      }
+    } catch (error) {
+      preview.textContent = "خطا در دریافت رسید: " + error.message;
+    }
+
+    return;
+  }
   if (event.target.id !== "saveOrderChanges") return;
 
   const code = event.target.dataset.code;
