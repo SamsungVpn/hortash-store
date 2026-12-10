@@ -77,6 +77,7 @@ document.getElementById("closeModal").onclick=closeModal;document.getElementById
 document.getElementById("menuToggle").onclick=()=>document.getElementById("nav").classList.toggle("show");
 document.getElementById("cartItems").addEventListener("click",e=>{const q=e.target.closest("[data-qty]");const r=e.target.closest("[data-remove]");if(q){const x=cart.find(x=>x.id===Number(q.dataset.id)&&x.size===q.dataset.size&&x.color===q.dataset.color);const p=products.find(p=>p.id===x.id);const next=x.qty+Number(q.dataset.qty);if(next<=0)cart=cart.filter(y=>y!==x);else if(next<=variantStock(p,x.size,x.color))x.qty=next;else toast("بیشتر از موجودی انبار نمی‌توانی انتخاب کنی.");saveCart()}if(r){cart=cart.filter(x=>!(x.id===Number(r.dataset.remove)&&x.size===r.dataset.size&&x.color===r.dataset.color));saveCart()}});
 const ORDERS_KEY="hortash-orders-v1";
+const HORTASH_API_URL="https://script.google.com/macros/s/AKfycbycVG6qqGfi2Ac3a__6mBsZKTlusALsoBoyHNmuBJ-3Lv7c5jEYQuRNRdMhMIilA4U/exec";
 const checkoutModal=document.getElementById("checkoutModal");
 const orderSuccess=document.getElementById("orderSuccess");
 function shippingCost(){return Number(document.querySelector('input[name="shipping"]:checked')?.dataset.cost||65000)}
@@ -127,6 +128,23 @@ document.getElementById("checkoutForm").addEventListener("submit",async e=>{
  const subtotal=cartSubtotal(),shipping=shippingCost();
  const orderCode="HOR"+Date.now().toString().slice(-8);
  const order={code:orderCode,createdAt:new Date().toISOString(),customer:{fullName:data.fullName,phone:data.phone,province:data.province,city:data.city,address:data.address,postalCode:data.postalCode,note:data.note},items:cart.map(x=>{const p=products.find(p=>p.id===x.id);return {...x,name:p?.name||"محصول",unitPrice:p?.price||0}}),subtotal,shipping,total:subtotal+shipping,shippingMethod:data.shipping,paymentMethod:data.payment,paymentStatus:data.payment==="کارت به کارت"?"در انتظار بررسی واریز":"پرداخت تأیید نشده",receipt,status:"در انتظار تأیید پرداخت",statusHistory:[{status:"سفارش ثبت شد - در انتظار تأیید پرداخت",at:new Date().toISOString()}],trackingNumber:""};
+ // Send the order to the Google Apps Script endpoint for the demo.
+ try {
+  const receiptPayload=receipt?{name:receipt.name,mimeType:receipt.type,base64:receipt.dataUrl.split(",")[1]}:null;
+  fetch(HORTASH_API_URL,{
+   method:"POST",
+   mode:"no-cors",
+   headers:{"Content-Type":"text/plain;charset=utf-8"},
+   body:JSON.stringify({
+    orderId:order.code,customerName:order.customer.fullName,phone:order.customer.phone,
+    province:order.customer.province,city:order.customer.city,address:order.customer.address,
+    postalCode:order.customer.postalCode,note:order.customer.note,
+    shippingMethod:order.shippingMethod,shippingCost:order.shipping,items:order.items,
+    total:order.total,paymentMethod:order.paymentMethod,paymentStatus:order.paymentStatus,
+    orderStatus:order.status,receipt:receiptPayload
+   })
+  }).catch(err=>console.warn("Hortash API send failed",err));
+ } catch(err) { console.warn("Hortash API preparation failed",err); }
  const orders=JSON.parse(localStorage.getItem(ORDERS_KEY)||"[]");orders.unshift(order);localStorage.setItem(ORDERS_KEY,JSON.stringify(orders));
  // Demo-only stock update in this browser; production inventory must be updated atomically on the server.
  for(const line of cart){const p=products.find(p=>p.id===line.id);if(Array.isArray(p.variants)){const v=p.variants.find(v=>v.size===line.size&&v.color===line.color);if(v)v.stock-=line.qty;p.stock=p.variants.reduce((n,v)=>n+Number(v.stock||0),0)}else p.stock=Math.max(0,Number(p.stock||0)-line.qty)}
