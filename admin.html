@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پنل مدیریت | هورتاش</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><img src="assets/hortash-logo.webp" alt="هورتاش"></a>
+    <div class="side-label">مدیریت فروشگاه</div>
+    <a class="side-link active" href="#dashboard">▦ <span>داشبورد</span></a>
+    <a class="side-link" href="#products">◈ <span>محصولات</span></a>
+    <a class="side-link" href="#productForm">＋ <span>افزودن محصول</span></a>
+    <a class="side-link" href="#orders">▤ <span>سفارش‌ها</span></a>
+    <a class="side-link" href="index.html">↗ <span>مشاهده فروشگاه</span></a>
+    <div class="side-note">HORTASH<br><small>WOMEN'S FASHION</small></div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div>
+        <span class="overline">به پنل مدیریت خوش آمدی</span>
+        <h1>داشبورد هورتاش</h1>
+      </div>
+      <a class="store-link" href="index.html">مشاهده سایت ↗</a>
+    </header>
+
+    <section class="stats" id="dashboard">
+      <article class="stat"><span>تعداد محصولات</span><b id="statProducts">۰</b><small>محصول ثبت‌شده</small></article>
+      <article class="stat"><span>موجودی کل</span><b id="statStock">۰</b><small>عدد در انبار</small></article>
+      <article class="stat"><span>محصولات ناموجود</span><b id="statOut">۰</b><small>نیازمند شارژ</small></article>
+    </section>
+
+    <section class="panel" id="productForm">
+      <div class="panel-heading">
+        <div><span class="overline">مدیریت کاتالوگ</span><h2 id="formTitle">افزودن محصول جدید</h2></div>
+        <button class="light-btn" id="resetForm" type="button">پاک‌کردن فرم</button>
+      </div>
+      <form id="productEditor">
+        <input type="hidden" id="editId">
+        <div class="form-grid">
+          <label>نام محصول<input id="name" required maxlength="80" placeholder="مثلاً مانتو کتی تابستانی"></label>
+          <label>دسته‌بندی<select id="category"><option>مانتو و کت</option><option>پیراهن</option><option>تاپ و تیشرت</option><option>شلوار</option><option>اکسسوری</option><option>سایر</option></select></label>
+          <label>قیمت (تومان)<input id="price" type="number" min="0" required placeholder="مثلاً ۱۲۵۰۰۰۰"></label>
+          <label>قیمت قبل از تخفیف (تومان)<input id="oldPrice" type="number" min="0" placeholder="اختیاری"></label>
+          <label>موجودی کلی (خودکار از ترکیب‌ها محاسبه می‌شود)<input id="stock" type="number" min="0" value="0" readonly></label>
+          <label>برچسب<select id="tag"><option value="جدید">جدید</option><option value="پرفروش">پرفروش</option><option value="تخفیف">تخفیف</option></select></label>
+          <label class="wide">توضیحات<textarea id="description" rows="3" placeholder="توضیح کوتاه درباره جنس، مدل و ویژگی لباس..."></textarea></label>
+          <label class="wide">آدرس عکس محصول<input id="imageUrl" type="url" placeholder="https://..."></label>
+          <label class="wide upload">یا انتخاب عکس از دستگاه<input id="imageFile" type="file" accept="image/*"><small>برای نسخه محلی، تصویر در همین مرورگر نگهداری می‌شود.</small></label>
+          <div class="wide image-preview-wrap"><img id="imagePreview" alt="پیش‌نمایش تصویر" hidden><span id="imageHint">پیش‌نمایش عکس محصول</span></div>
+          <fieldset class="wide"><legend>سایزهای موجود</legend><div class="checks" id="sizes">
+            <label><input type="checkbox" value="S" checked> S</label><label><input type="checkbox" value="M" checked> M</label><label><input type="checkbox" value="L" checked> L</label><label><input type="checkbox" value="XL"> XL</label><label><input type="checkbox" value="فری‌سایز"> فری‌سایز</label>
+          </div></fieldset>
+          <fieldset class="wide"><legend>رنگ‌های موجود</legend><div class="checks" id="colors">
+            <label><input type="checkbox" value="مشکی" checked> مشکی</label><label><input type="checkbox" value="سفید" checked> سفید</label><label><input type="checkbox" value="قهوه‌ای"> قهوه‌ای</label><label><input type="checkbox" value="کرم"> کرم</label><label><input type="checkbox" value="صورتی"> صورتی</label><label><input type="checkbox" value="یاسی"> یاسی</label>
+          </div></fieldset>
+          <fieldset class="wide"><legend>تعداد موجودی هر رنگ و سایز</legend><p class="inventory-help">برای هر ترکیب، تعداد واقعی موجودی را وارد کن. ترکیب‌هایی که تعدادشان صفر باشد در فروشگاه ناموجود نمایش داده می‌شوند.</p><div id="variantInventory" class="variant-grid"></div></fieldset>
+        </div>
+        <div class="form-actions"><button class="primary-btn" type="submit" id="saveButton">ثبت محصول</button><span id="formMessage" role="status"></span></div>
+      </form>
+    </section>
+
+    <section class="panel" id="products">
+      <div class="panel-heading list-heading"><div><span class="overline">کاتالوگ فروشگاه</span><h2>محصولات ثبت‌شده</h2></div><input id="adminSearch" class="search" placeholder="جستجوی محصول..."></div>
+      <div class="table-wrap"><table><thead><tr><th>محصول</th><th>دسته‌بندی</th><th>قیمت</th><th>موجودی</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="productRows"></tbody></table></div>
+      <p class="empty" id="emptyProducts" hidden>هنوز محصولی ثبت نشده است.</p>
+    </section>
+    <section class="panel" id="orders">
+      <div class="panel-heading list-heading"><div><span class="overline">فروش و ارسال</span><h2>سفارش‌های مشتریان</h2></div><button class="light-btn" id="refreshOrders" type="button">به‌روزرسانی</button></div>
+      <div class="table-wrap"><table><thead><tr><th>کد سفارش</th><th>مشتری</th><th>تلفن</th><th>مبلغ نهایی</th><th>روش ارسال</th><th>وضعیت</th><th>جزئیات و تغییر وضعیت</th></tr></thead><tbody id="orderRows"></tbody></table></div>
+      <p class="empty" id="emptyOrders" hidden>هنوز سفارشی ثبت نشده است.</p>
+      <div id="orderDetails" class="order-details" hidden></div>
+    </section>
+    <p class="notice">توجه: این نسخه اطلاعات محصولات و سفارش‌ها را فقط در حافظه همین مرورگر ذخیره می‌کند. پرداخت بانکی واقعی، ارسال خودکار پیامک و مدیریت از چند دستگاه تا اتصال بک‌اند و درگاه فعال نیستند.</p>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script src="admin.js"></script>
+</body>
+</html>

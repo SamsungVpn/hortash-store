@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#e91e83">
+  <title>هورتاش | فروشگاه لباس زنانه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <span>ارسال به سراسر ایران 🚚</span><span>پرداخت امن و مطمئن 🔒</span><span>پشتیبانی ۲۴ ساعته ☎</span>
+  </div>
+  <header class="header">
+    <a class="brand" href="#home" aria-label="هورتاش"><img src="assets/hortash-logo.webp" alt="لوگوی هورتاش"></a>
+    <nav id="nav"><a class="active" href="#home">خانه</a><a href="#categories">دسته‌بندی‌ها</a><a href="#products">محصولات</a><a href="#orderTracking">پیگیری سفارش</a><a href="#about">درباره ما</a></nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="searchToggle" aria-label="جستجو">⌕</button>
+      <button class="icon-btn" id="cartToggle" aria-label="سبد خرید">🛍 <i id="cartCount">۰</i></button>
+      <button class="menu-btn" id="menuToggle" aria-label="منو">☰</button>
+    </div>
+  </header>
+
+  <section class="search-panel" id="searchPanel">
+    <input id="searchInput" type="search" placeholder="دنبال چه لباسی می‌گردی؟">
+    <button id="searchButton" class="btn">جستجو</button>
+  </section>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <span class="eyebrow">کالکشن جدید · ۱۴۰۵</span>
+        <h1>استایل خودت،<br><em>قانون خودت!</em></h1>
+        <p>با رنگ‌ها بدرخش؛ تازه‌ترین انتخاب‌های دنیای مد در هورتاش منتظر تو هستند.</p>
+        <a class="btn" href="#products">دیدن محصولات <span>←</span></a>
+      </div>
+      <div class="hero-art">
+        <div class="hero-orb"></div>
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85" alt="مدل با استایل رنگی">
+        <div class="floating-note">NEW<br><b>DROP!</b></div>
+      </div>
+      <span class="sparkle s1">✳</span><span class="sparkle s2">✦</span>
+    </section>
+
+    <section class="section categories" id="categories">
+      <div class="section-heading"><div><span class="eyebrow">انتخاب با توست</span><h2>دسته‌بندی‌ها</h2></div><span class="heading-line"></span></div>
+      <div class="category-grid">
+        <button class="category-card" data-category="مانتو و کت"><span class="cat-emoji pink">🧥</span><b>مانتو و کت</b></button>
+        <button class="category-card" data-category="پیراهن"><span class="cat-emoji yellow">👗</span><b>پیراهن</b></button>
+        <button class="category-card" data-category="تاپ و تیشرت"><span class="cat-emoji lilac">👚</span><b>تاپ و تیشرت</b></button>
+        <button class="category-card" data-category="شلوار"><span class="cat-emoji mint">👖</span><b>شلوار</b></button>
+        <button class="category-card" data-category="اکسسوری"><span class="cat-emoji peach">👜</span><b>اکسسوری</b></button>
+      </div>
+    </section>
+
+    <section class="section products-section" id="products">
+      <div class="section-heading">
+        <div><span class="eyebrow">تازه رسیده‌ها</span><h2>محصولات محبوب</h2></div>
+        <div class="filters"><button class="filter active" data-filter="همه">همه</button><button class="filter" data-filter="جدید">جدید</button><button class="filter" data-filter="پرفروش">پرفروش</button></div>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+      <p class="empty-state" id="emptyState" hidden>محصولی با این مشخصات پیدا نشد.</p>
+    </section>
+
+    <section class="promo">
+      <div><span class="eyebrow">یه سورپرایز کوچولو</span><h2>رنگ تازه‌ای به کمدت اضافه کن!</h2><p>محصولات منتخب با قیمت‌های دوست‌داشتنی</p></div>
+      <a class="btn btn-dark" href="#products">خرید رو شروع کن ←</a>
+      <span class="promo-shape">♥</span>
+    </section>
+
+
+    <section class="section tracking-section" id="orderTracking">
+      <div class="section-heading"><div><span class="eyebrow">همراه سفارش تو</span><h2>پیگیری سفارش</h2></div><span class="heading-line"></span></div>
+      <div class="tracking-card">
+        <p>برای مشاهده وضعیت سفارش، کد پیگیری و شماره موبایلی را که هنگام خرید ثبت کردی وارد کن.</p>
+        <form id="trackingForm" class="tracking-form">
+          <label>کد پیگیری<input name="code" required placeholder="مثلاً HOR12345678" autocomplete="off"></label>
+          <label>شماره موبایل<input name="phone" required inputmode="numeric" pattern="09[0-9]{9}" maxlength="11" placeholder="09xxxxxxxxx"></label>
+          <button class="btn" type="submit">پیگیری سفارش</button>
+        </form>
+        <div id="trackingResult" class="tracking-result" aria-live="polite"></div>
+        <small class="tracking-note">در این نسخه آزمایشی، پیگیری فقط روی همان مرورگری کار می‌کند که سفارش در آن ثبت شده است.</small>
+      </div>
+    </section>
+    <section class="benefits" id="about">
+      <div><span>🚚</span><b>ارسال سریع</b><small>به سراسر ایران</small></div>
+      <div><span>🔒</span><b>پرداخت امن</b><small>خرید با خیال راحت</small></div>
+      <div><span>↩</span><b>۷ روز ضمانت</b><small>امکان بازگشت طبق شرایط</small></div>
+      <div><span>💬</span><b>پشتیبانی</b><small>همیشه کنار تو</small></div>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#home" aria-label="هورتاش"><img src="assets/hortash-logo.webp" alt="لوگوی هورتاش"></a><p>با عشق برای استایل تو 💗</p><small>© تمامی حقوق برای هورتاش محفوظ است.</small></footer>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="drawer-head"><h3>سبد خرید تو 🛍</h3><button class="close-btn" id="closeCart">×</button></div>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-bottom"><div class="total-row"><span>مبلغ کل</span><b id="cartTotal">۰ تومان</b></div><button class="btn checkout-btn" id="checkout">ادامه ثبت سفارش</button><small>هزینه ارسال در مرحله بعد محاسبه می‌شود.</small></div>
+  </aside>
+
+  <div class="modal" id="productModal" role="dialog" aria-modal="true">
+    <button class="close-btn modal-close" id="closeModal">×</button>
+    <div id="modalContent"></div>
+  </div>
+  <section class="checkout-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="checkout-head"><div><span class="eyebrow">فقط چند قدم تا خرید</span><h2 id="checkoutTitle">تکمیل سفارش هورتاش</h2></div><button class="close-btn" id="closeCheckout" type="button">×</button></div>
+    <form id="checkoutForm">
+      <div class="checkout-layout">
+        <div class="checkout-fields">
+          <h3>اطلاعات گیرنده</h3>
+          <div class="checkout-grid">
+            <label>نام و نام خانوادگی<input name="fullName" required minlength="3" autocomplete="name" placeholder="نام گیرنده"></label>
+            <label>شماره موبایل<input name="phone" required inputmode="numeric" pattern="09[0-9]{9}" maxlength="11" autocomplete="tel" placeholder="09xxxxxxxxx"></label>
+            <label>استان<input name="province" required placeholder="استان"></label>
+            <label>شهر<input name="city" required placeholder="شهر"></label>
+            <label class="wide-field">آدرس کامل<input name="address" required minlength="10" autocomplete="street-address" placeholder="خیابان، کوچه، پلاک، واحد"></label>
+            <label>کد پستی<input name="postalCode" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="۱۰ رقم (در صورت داشتن)"></label>
+            <label>توضیحات سفارش<input name="note" placeholder="مثلاً زمان مناسب تحویل"></label>
+          </div>
+          <h3>روش ارسال</h3>
+          <div class="choice-list">
+            <label><input type="radio" name="shipping" value="پست پیشتاز" data-cost="65000" checked><span><b>پست پیشتاز</b><small>هزینه نمونه: ۶۵٬۰۰۰ تومان</small></span></label>
+            <label><input type="radio" name="shipping" value="پیک شهری" data-cost="95000"><span><b>پیک شهری</b><small>هزینه نمونه: ۹۵٬۰۰۰ تومان؛ فقط شهرهای تحت پوشش</small></span></label>
+          </div>
+          <h3>روش پرداخت</h3>
+          <div class="choice-list">
+            <label><input type="radio" name="payment" value="کارت به کارت" checked><span><b>کارت به کارت</b><small>پس از ثبت سفارش، مبلغ را به کارت فروشگاه واریز کن.</small></span></label>
+            <label class="disabled-choice"><input type="radio" name="payment" value="درگاه پرداخت آنلاین - در انتظار اتصال" disabled><span><b>پرداخت آنلاین بانکی</b><small>پس از اتصال درگاه پرداخت فعال می‌شود.</small></span></label>
+          </div>
+          <div class="card-transfer-info" id="cardTransferInfo">
+            <b>اطلاعات کارت فروشگاه</b>
+            <p>شماره کارت مقصد: <strong>شماره کارت هورتاش را اینجا وارد کنید</strong></p>
+            <p>به نام: <strong>نام صاحب کارت را اینجا وارد کنید</strong></p>
+            <small>قبل از انتشار سایت، شماره کارت و نام صاحب حساب را در فایل index.html جایگزین کن. سفارش پس از بررسی و تأیید واریز توسط فروشگاه پردازش می‌شود.</small>
+          </div>
+          <div class="receipt-upload" id="receiptUpload">
+            <label for="paymentReceipt"><b>بارگذاری رسید واریز</b><small>تصویر رسید (JPG, PNG, WEBP) یا فایل PDF · حداکثر ۳ مگابایت</small></label>
+            <input id="paymentReceipt" name="paymentReceipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+            <p id="receiptFileName" class="receipt-file-name">هنوز فایلی انتخاب نشده است.</p>
+          </div>
+          <p class="checkout-warning">پرداخت درب منزل نداریم. ثبت سفارش به‌تنهایی به معنی تأیید واریز نیست؛ وضعیت پرداخت پس از بررسی فروشگاه تأیید می‌شود.</p> ثبت سفارش به‌تنهایی به معنی تأیید واریز نیست؛ وضعیت پرداخت پس از بررسی فروشگاه تأیید می‌شود.</p>
+        </div>
+        <aside class="order-summary">
+          <h3>خلاصه سفارش</h3><div id="checkoutItems"></div>
+          <div class="summary-row"><span>جمع کالاها</span><b id="checkoutSubtotal">۰ تومان</b></div>
+          <div class="summary-row"><span>هزینه ارسال</span><b id="checkoutShipping">۶۵٬۰۰۰ تومان</b></div>
+          <div class="summary-row grand"><span>مبلغ نهایی</span><b id="checkoutGrand">۰ تومان</b></div>
+          <button class="btn" id="submitOrder" type="submit">ثبت سفارش</button>
+        </aside>
+      </div>
+    </form>
+    <div class="order-success" id="orderSuccess" hidden></div>
+  </section>
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
