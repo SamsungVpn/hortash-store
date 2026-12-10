@@ -62,30 +62,169 @@ products=products.map(p=>{if(Array.isArray(p.variants))return p;const sizes=p.si
 saveProducts();
 renderVariantInputs([]);
 render();
-const ORDERS_KEY="hortash-orders-v1";
 
-const ORDER_STATUSES=["سفارش ثبت شد","در حال آماده‌سازی","آماده ارسال","تحویل به پست","ارسال‌شده","تحویل‌شده","لغو‌شده"];
-function getOrders(){return JSON.parse(localStorage.getItem(ORDERS_KEY)||"[]")}
-function saveOrders(orders){localStorage.setItem(ORDERS_KEY,JSON.stringify(orders))}
-function renderOrders(){
- const orders=getOrders();
- $("emptyOrders").hidden=orders.length>0;
- $("orderRows").innerHTML=orders.map(o=>`<tr><td><b>${escapeHtml(o.code)}</b></td><td>${escapeHtml(o.customer?.fullName||"")}</td><td>${escapeHtml(o.customer?.phone||"")}</td><td>${money(o.total)}</td><td>${escapeHtml(o.shippingMethod||"")}</td><td><span class="status ${o.status==="تحویل‌شده"?"":"out"}">${escapeHtml(o.status||"سفارش ثبت شد")}</span></td><td><button class="light-btn" data-order="${escapeHtml(o.code)}">جزئیات</button></td></tr>`).join("");
+const ORDERS_API = "https://script.google.com/macros/s/AKfycbycVG6qqGfi2Ac3a__6mBsZKTlusALsoBoyHNmuBJ-3Lv7c5jEYQuRNRdMhMIilA4U/exec";
+
+const ORDER_STATUSES = [
+  "سفارش ثبت شد",
+  "در حال آماده‌سازی",
+  "آماده ارسال",
+  "تحویل به پست",
+  "ارسال‌شده",
+  "تحویل‌شده",
+  "لغو‌شده"
+];
+
+let remoteOrders = [];
+let adminKey = sessionStorage.getItem("hortash-admin-key") || "";
+
+async function apiRequest(data) {
+  const response = await fetch(ORDERS_API, {
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8"
+    },
+    body: JSON.stringify({
+      ...data,
+      adminKey
+    })
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.message || "خطا در ارتباط با سرور");
+  }
+
+  return result;
 }
-$("orderRows").addEventListener("click",e=>{
- const btn=e.target.closest("[data-order]");if(!btn)return;
- const o=getOrders().find(x=>x.code===btn.dataset.order);if(!o)return;
- $("orderDetails").hidden=false;
- $("orderDetails").innerHTML=`<h3>جزئیات سفارش ${escapeHtml(o.code)}</h3><p><b>گیرنده:</b> ${escapeHtml(o.customer.fullName)} | <b>موبایل:</b> ${escapeHtml(o.customer.phone)}</p><p><b>نشانی:</b> ${escapeHtml(o.customer.province)}، ${escapeHtml(o.customer.city)}، ${escapeHtml(o.customer.address)} | <b>کد پستی:</b> ${escapeHtml(o.customer.postalCode||"ثبت نشده")}</p><p><b>یادداشت:</b> ${escapeHtml(o.customer.note||"—")}</p><ul>${o.items.map(i=>`<li>${escapeHtml(i.name||"محصول")} · ${escapeHtml(i.size)} · ${escapeHtml(i.color)} · ${i.qty} عدد</li>`).join("")}</ul><p><b>جمع کالا:</b> ${money(o.subtotal)} | <b>ارسال:</b> ${money(o.shipping)} | <b>مبلغ نهایی:</b> ${money(o.total)}</p><p><b>روش پرداخت:</b> ${escapeHtml(o.paymentMethod)} | <b>وضعیت پرداخت:</b> ${escapeHtml(o.paymentStatus||"تأیید نشده")}</p>${o.receipt?.dataUrl?`<section class="admin-receipt"><h4>رسید واریز بارگذاری‌شده</h4><p>${escapeHtml(o.receipt.name||"فایل رسید")}</p>${o.receipt.type?.startsWith("image/")?`<a href="${o.receipt.dataUrl}" target="_blank" rel="noopener"><img src="${o.receipt.dataUrl}" alt="تصویر رسید پرداخت"></a>`:`<a href="${o.receipt.dataUrl}" target="_blank" rel="noopener">مشاهده / دریافت فایل PDF رسید</a>`}</section>`:'<p class="admin-receipt-missing">برای این سفارش رسیدی بارگذاری نشده است.</p>'}<div class="order-edit-controls"><label>وضعیت سفارش<select id="editOrderStatus">${ORDER_STATUSES.map(st=>`<option ${st===(o.status||"سفارش ثبت شد")?"selected":""}>${st}</option>`).join("")}</select></label><label>کد مرسوله پستی<input id="editTrackingNumber" value="${escapeHtml(o.trackingNumber||"")}" placeholder="کد رهگیری مرسوله"></label><label>وضعیت پرداخت<select id="editPaymentStatus">${["در انتظار بررسی واریز","پرداخت تأیید شد","واریز ناموفق / نیازمند پیگیری","پرداخت تأیید نشده"].map(st=>`<option ${st===(o.paymentStatus||"در انتظار بررسی واریز")?"selected":""}>${st}</option>`).join("")}</select></label><button class="btn" id="saveOrderChanges" data-code="${escapeHtml(o.code)}">ذخیره تغییرات</button></div>`;
- $("orderDetails").scrollIntoView({behavior:"smooth",block:"nearest"});
+
+async function loadOrders() {
+  try {
+    if (!adminKey) {
+      adminKey = prompt("کلید مدیریت Hortash را وارد کنید:");
+      if (!adminKey) return;
+      sessionStorage.setItem("hortash-admin-key", adminKey);
+    }
+
+    const result = await apiRequest({
+      action: "listOrders"
+    });
+
+    remoteOrders = result.orders || [];
+    renderOrders();
+  } catch (error) {
+    alert("دریافت سفارش‌ها ناموفق بود: " + error.message);
+  }
+}
+
+function getOrders() {
+  return remoteOrders;
+}
+
+function renderOrders() {
+  const orders = getOrders();
+
+  $("emptyOrders").hidden = orders.length > 0;
+
+  $("orderRows").innerHTML = orders.map(o => `
+    <tr>
+      <td>${escapeHTML(o.code)}</td>
+      <td>${escapeHTML(o.customer?.fullName || "")}</td>
+      <td>${Number(o.total || 0).toLocaleString("fa-IR")} تومان</td>
+      <td>${escapeHTML(o.status || "")}</td>
+      <td>${escapeHTML(o.paymentStatus || "")}</td>
+      <td>
+        <button type="button" data-order="${escapeHTML(o.code)}">
+          مشاهده
+        </button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+$("orderRows").addEventListener("click", event => {
+  const button = event.target.closest("[data-order]");
+  if (!button) return;
+
+  const order = getOrders().find(
+    item => item.code === button.dataset.order
+  );
+
+  if (!order) return;
+
+  $("orderDetails").hidden = false;
+
+  $("orderDetails").innerHTML = `
+    <h3>سفارش ${escapeHTML(order.code)}</h3>
+    <p>نام مشتری: ${escapeHTML(order.customer?.fullName || "")}</p>
+    <p>موبایل: ${escapeHTML(order.customer?.phone || "")}</p>
+    <p>استان: ${escapeHTML(order.customer?.province || "")}</p>
+    <p>شهر: ${escapeHTML(order.customer?.city || "")}</p>
+    <p>آدرس: ${escapeHTML(order.customer?.address || "")}</p>
+    <p>کد پستی: ${escapeHTML(order.customer?.postalCode || "")}</p>
+    <p>مبلغ کل: ${Number(order.total || 0).toLocaleString("fa-IR")} تومان</p>
+    <p>روش پرداخت: ${escapeHTML(order.paymentMethod || "")}</p>
+    <p>رسید: ${order.receiptId ? "در Google Drive ذخیره شده" : "ندارد"}</p>
+
+    <label for="editOrderStatus">وضعیت سفارش</label>
+    <select id="editOrderStatus">
+      ${ORDER_STATUSES.map(status => `
+        <option value="${escapeHTML(status)}"
+          ${status === order.status ? "selected" : ""}>
+          ${escapeHTML(status)}
+        </option>
+      `).join("")}
+    </select>
+
+    <label for="editPaymentStatus">وضعیت پرداخت</label>
+    <select id="editPaymentStatus">
+      ${["در انتظار بررسی", "تأیید شده", "رد شده"].map(status => `
+        <option value="${status}"
+          ${status === order.paymentStatus ? "selected" : ""}>
+          ${status}
+        </option>
+      `).join("")}
+    </select>
+
+    <button type="button" id="saveOrderChanges"
+      data-code="${escapeHTML(order.code)}">
+      ذخیره تغییرات
+    </button>
+  `;
 });
-$("orderDetails").addEventListener("click",e=>{
- if(e.target.id!=="saveOrderChanges")return;
- const code=e.target.dataset.code,orders=getOrders(),order=orders.find(o=>o.code===code);if(!order)return;
- const nextStatus=$("editOrderStatus").value,tracking=$("editTrackingNumber").value.trim();
- if(order.status!==nextStatus){order.status=nextStatus;order.statusHistory=order.statusHistory||[];order.statusHistory.push({status:nextStatus,at:new Date().toISOString()})}
- order.trackingNumber=tracking;order.paymentStatus=$("editPaymentStatus").value;saveOrders(orders);renderOrders();
- notify("وضعیت سفارش ذخیره شد.");
+
+$("orderDetails").addEventListener("click", async event => {
+  if (event.target.id !== "saveOrderChanges") return;
+
+  const code = event.target.dataset.code;
+
+  try {
+    await apiRequest({
+      action: "updateOrder",
+      orderId: code,
+      orderStatus: $("editOrderStatus").value,
+      paymentStatus: $("editPaymentStatus").value
+    });
+
+    alert("تغییرات ذخیره شد.");
+    await loadOrders();
+    $("orderDetails").hidden = true;
+  } catch (error) {
+    alert("ذخیره ناموفق بود: " + error.message);
+  }
 });
-$("refreshOrders").onclick=renderOrders;
-renderOrders();
+
+$("refreshOrders").onclick = loadOrders;
+
+loadOrders();
